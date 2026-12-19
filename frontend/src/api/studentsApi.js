@@ -1,4 +1,9 @@
-const RAW_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const RAW_API_URL =
+  import.meta.env.VITE_API_URL !== undefined
+    ? import.meta.env.VITE_API_URL
+    : import.meta.env.DEV
+      ? 'http://localhost:5000'
+      : '';
 const API_BASE_URL = RAW_API_URL.replace(/\/+$/, '');
 
 export class ApiClientError extends Error {

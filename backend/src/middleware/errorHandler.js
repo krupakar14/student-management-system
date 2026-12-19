@@ -1,7 +1,7 @@
 const ApiError = require('../utils/ApiError');
 
 function extractDuplicateError(err) {
-  const detail = `${err.sqlMessage || ''} ${err.message || ''}`;
+  const detail = `${err.constraint || ''} ${err.detail || ''} ${err.sqlMessage || ''} ${err.message || ''}`;
   if (detail.includes('uq_students_student_code') || detail.includes('student_code')) {
     return {
       message: 'A student with this Student ID already exists.',
@@ -36,7 +36,7 @@ function errorHandler(err, _req, res, _next) {
     });
   }
 
-  if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {
+  if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062 || err.code === '23505') {
     const duplicate = extractDuplicateError(err);
     return res.status(409).json({
       success: false,
@@ -45,7 +45,11 @@ function errorHandler(err, _req, res, _next) {
     });
   }
 
-  if (err.code === 'ER_CHECK_CONSTRAINT_VIOLATED' || err.errno === 3819) {
+  if (
+    err.code === 'ER_CHECK_CONSTRAINT_VIOLATED' ||
+    err.errno === 3819 ||
+    err.code === '23514'
+  ) {
     return res.status(400).json({
       success: false,
       message: 'Input violates database field constraints.',

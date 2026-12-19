@@ -8,12 +8,20 @@ A production-ready full-stack Student Management System built with **React.js (V
 
 ```text
 full stack student management system/
+├── api/
+│   └── index.js                    # Vercel serverless entrypoint exporting Express app
 ├── database/
 │   ├── schema.sql                  # MySQL database, students table, indexes & constraints
+│   ├── schema.postgres.sql         # PostgreSQL (Neon) schema for Vercel deployment
 │   └── seed.sql                    # Sample student records for local/demo testing
+├── package.json                    # Root dependencies for Vercel serverless function
+├── vercel.json                     # Vercel build config & /api + SPA rewrites
+├── .vercelignore                   # Excludes local .env files and build artifacts on deploy
 ├── backend/
 │   ├── .env.example                # Backend environment variable template
 │   ├── package.json
+│   ├── scripts/
+│   │   └── seedNeon.js             # Creates & seeds the students table in Neon Postgres
 │   ├── src/
 │   │   ├── app.js                  # Express app, CORS config, routes & error middleware
 │   │   ├── server.js               # Server entry point & graceful shutdown
@@ -208,6 +216,25 @@ Base URL (local): `http://localhost:5000`
 ---
 
 ## Live Deployment Guide
+
+### Option 1: Full-Stack on Vercel + Neon PostgreSQL (Recommended)
+This repository is configured to deploy both the React frontend and Express API together on Vercel using `vercel.json` and `api/index.js`.
+
+1. **Import or link from the repository root** (do **not** set Root Directory to `frontend/`):
+   - `vercel.json` runs `cd frontend && npm install && npm run build`, publishes `frontend/dist`, and routes `/api/*` to `api/index.js`.
+   - Keep `VITE_API_URL` **unset** in Vercel so the frontend calls relative `/api/...` routes on the same origin.
+2. **Connect a Neon PostgreSQL database** in Vercel Storage (sets `DATABASE_URL` / `POSTGRES_URL` automatically).
+   - `backend/src/config/db.js` detects `DATABASE_URL` / `POSTGRES_URL` automatically and switches from MySQL to `@neondatabase/serverless`.
+3. **Initialize & seed the Neon database**:
+   - Run `database/schema.postgres.sql` against your Neon database, or run:
+     ```bash
+     node backend/scripts/seedNeon.js
+     ```
+     (reads `DATABASE_URL` from the environment or `frontend/.env.local`).
+4. **Verify deployment**:
+   - Open `https://<your-project>.vercel.app/api/health` and confirm `"database": "connected"` and `"dialect": "postgres"`.
+
+### Option 2: Separate Frontend & Backend (MySQL)
 
 ### Step 1: Provision Managed MySQL (Railway or Aiven)
 1. **Option A — Aiven for MySQL (Free Tier)**:

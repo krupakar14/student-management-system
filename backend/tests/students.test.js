@@ -77,13 +77,13 @@ test('GET /api/students returns students, stats, and departments with search/fil
   const capturedCalls = [];
   pool.execute = async (sql, params = []) => {
     capturedCalls.push({ sql, params });
-    if (sql.includes('COUNT(*) AS totalStudents')) {
+    if (sql.includes('COUNT(*) AS total_students')) {
       return [[{
-        totalStudents: 2,
-        activeStudents: 1,
-        graduatedStudents: 1,
-        inactiveStudents: 0,
-        departmentsCount: 2,
+        total_students: 2,
+        active_students: 1,
+        graduated_students: 1,
+        inactive_students: 0,
+        departments_count: 2,
       }]];
     }
     if (sql.includes('SELECT DISTINCT department')) {
